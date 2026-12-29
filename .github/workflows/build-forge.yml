@@ -1,0 +1,37 @@
+name: Build Forge 1.20.1
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: simulated
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ms-god2007/sable-1.20.1
+          ref: publish/forge-1.20.1
+          path: sable
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: '17'
+
+      - name: Build Sable
+        shell: cmd
+        working-directory: sable
+        run: build.cmd test
+
+      - name: Build Simulated Project
+        shell: cmd
+        working-directory: simulated
+        run: build.cmd release -SableJar "%GITHUB_WORKSPACE%\sable\dist\sable-forge-1.20.1-2.0.5-port.1.jar"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulated-forge-1.20.1
+          path: simulated/dist/*
+          if-no-files-found: error
